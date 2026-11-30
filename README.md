@@ -1,69 +1,93 @@
-# Xanh Story Quality — PoC Đánh giá & Hỗ trợ Cải thiện Nội dung Nông sản AI (CO4029)
+# Xanh Story Quality — Trợ lý Kiểm định & Hỗ trợ Hiệu đính Nội dung Nông sản AI (CO4029)
 
-Ứng dụng PoC hoàn chỉnh cho Đồ án Chuyên ngành (CO4029), triển khai kiến trúc kiểm định đa chiều (D1–D4), cây phân loại lỗi (Failure Taxonomy), truy vết bằng chứng (Anchor Validator), cơ chế gợi ý bám bằng chứng (Bảng 27), đo phản hồi ngầm (Edit Ratio + Active Review Seconds), và giao diện web 3 cột theo phong cách NotebookLM.
+Ứng dụng PoC cho Đồ án Chuyên ngành (**CO4029** — Trường Đại học Bách Khoa, ĐHQG-HCM), triển khai kiến trúc kiểm định chất lượng đa chiều (**D1–D4**), cây phân loại lỗi (**Failure Taxonomy**), xác thực trích dẫn bằng chứng bằng code (**Anchor Validator**), quy trình hiệu đính tuần tự 3 bước bám bằng chứng, đo phản hồi ngầm (**Edit Ratio** & **Active Review Seconds**), và giao diện web 3 cột có thể thay đổi kích thước theo phong cách NotebookLM.
+
+---
 
 ## 1. Kiến trúc thư mục
 
 ```text
 xanh-market-dacn/
-├── main.py                       # Điểm chạy ứng dụng web (http://127.0.0.1:8000)
+├── main.py                       # Điểm khởi chạy ứng dụng web ([http://127.0.0.1:8000](http://127.0.0.1:8000))
+├── pyproject.toml                # Khai báo gói Python và cấu hình pytest
+├── requirements.txt              # Danh sách thư viện phụ thuộc
+├── .env.example                  # Mẫu biến môi trường kết nối LM Studio
 ├── config/
-│   ├── config.yaml               # Cấu hình LM Studio (qwen3-8b), ngưỡng anchor, retry
-│   ├── tone_rules.yaml           # Bộ quy tắc cảnh báo văn phong / quảng cáo (D3)
-│   └── checklists/               # Checklist D2 theo từng loại nông sản (NFR5)
-├── src/aqp/                      # Lõi pipeline kiểm định (100% tách biệt UI)
+│   ├── config.yaml               # Cấu hình LM Studio (qwen3-8b), ngưỡng anchor, retry, trọng số
+│   ├── tone_rules.yaml           # Bộ quy tắc cảnh báo ngôn ngữ phóng đại / quảng cáo (D3)
+│   └── checklists/               # Checklist D2 cấu hình theo từng nhóm nông sản (NFR5)
+│       ├── fresh_produce.yaml    # Rau củ tươi
+│       ├── specialty_fruit.yaml  # Trái cây đặc sản
+│       └── processed.yaml        # Nông sản chế biến
+├── src/aqp/                      # Lõi pipeline kiểm định (tách biệt hoàn toàn khỏi giao diện)
 │   ├── schemas.py                # Hợp đồng dữ liệu Pydantic v2 (Enum & Model)
-│   ├── config.py                 # Nạp cấu hình YAML/.env/Prompt
+│   ├── config.py                 # Nạp cấu hình YAML, .env, checklist và prompt
 │   ├── llm.py                    # Wrapper OpenAI SDK -> LM Studio (json_schema, retry 3 lần)
-│   ├── normalize.py              # Chuẩn hóa đầu vào, SHA-256, đọc .docx/.pdf/.xlsx/.json/.csv/.txt
-│   ├── claims.py                 # Tách luận điểm nguyên tử + span chính xác
-│   ├── retrieve.py               # Định dạng ngữ cảnh bằng chứng
-│   ├── verify.py                 # Đối chiếu 2 tầng: quy tắc tất định + LLM-as-a-Judge
-│   ├── anchors.py                # Xác thực trích dẫn bằng code (NFR4)
-│   ├── completeness.py           # Kiểm tra checklist D2 + nhắc ảnh FR6
-│   ├── tone.py                   # Cảnh báo văn phong D3 + thuật ngữ kỹ thuật FR7
-│   ├── diagnose.py               # Ánh xạ mã lỗi ERR_* (Bảng 23) & cờ Cần rà soát
-│   ├── recommend.py              # Sinh gợi ý bám evidence (Bảng 27, Mục 5.6.3)
-│   ├── editmetrics.py            # Tính Edit Ratio (Công thức 4) và diff cấp từ
-│   ├── pipeline.py               # Điều phối luồng & xử lý ngoại lệ (Bảng 26)
-│   ├── storage.py                # SQLite bất biến & xuất JSON/CSV (UC-04)
-│   └── prompts/                  # Các prompt có đánh phiên bản (.v1.md)
+│   ├── normalize.py              # Chuẩn hóa đầu vào, SHA-256, bóc tách .docx/.pdf/.xlsx/.json/.csv/.txt
+│   ├── claims.py                 # Tách luận điểm nguyên tử (atomic claims) & định vị span chính xác
+│   ├── retrieve.py               # Đóng gói và lập chỉ mục ngữ cảnh bằng chứng
+│   ├── verify.py                 # Đối chiếu 2 tầng: quy tắc tất định (số/ngày) + LLM-as-a-Judge
+│   ├── anchors.py                # Xác thực trích dẫn bằng code (NFR4 — chống bịa excerpt)
+│   ├── completeness.py           # Kiểm tra checklist thông tin cốt lõi (D2) & nhắc ảnh thực tế
+│   ├── tone.py                   # Cảnh báo văn phong (D3) & bình dân hóa thông số kỹ thuật (D4)
+│   ├── diagnose.py               # Ánh xạ trạng thái sang mã lỗi ERR_* & cờ Cần rà soát
+│   ├── recommend.py              # Sinh gợi ý chỉnh sửa bám sát bằng chứng
+│   ├── editmetrics.py            # Tính Edit Ratio (%) cấp từ và thống kê thêm/xóa/sửa
+│   ├── pipeline.py               # Điều phối luồng đánh giá toàn phần & luồng tuần tự 3 bước
+│   ├── storage.py                # Lưu trữ SQLite bất biến & xuất báo cáo JSON / Excel (.xlsx)
+│   └── prompts/                  # Bộ prompt đánh phiên bản (.v1.md)
 ├── app/
-│   ├── server.py                 # FastAPI RESTful API (NFR6) + phục vụ giao diện
-│   └── static/                   # Giao diện NotebookLM (Sáng mặc định + nút chuyển Tối)
-├── benchmark/cases/case_001/     # Ca mẫu kiểm thử tổng hợp (UC-01 AC1)
+│   ├── server.py                 # FastAPI RESTful API (NFR6) & phục vụ giao diện web
+│   └── static/                   # Giao diện 3 cột (index.html, styles.css, app.js — Sáng/Tối)
+├── benchmark/cases/case_001/     # Ca mẫu kiểm thử tổng hợp (Xoài Cát Hòa Lộc lô XHL-09)
 └── tests/test_aqp_core.py        # Bộ kiểm thử đơn vị (pytest)
 ```
 
-## 2. Thiết lập môi trường (Windows / Python 3.11+)
+##2. Thiết lập môi trường (Windows / Python 3.11+)
+Bước 1: Bật LM Studio với mô hình cục bộ
+Mở LM Studio → tải và nạp mô hình qwen3-8b (GGUF Q4_K_M, hoặc mô hình tương đương).
 
-### Bước 1: Bật LM Studio với model `qwen3-8b`
-1. Mở **LM Studio** → tải/nạp model `qwen3-8b` (GGUF Q4_K_M).
-2. Vào tab **Developer** → bật **Local Server** tại cổng mặc định `http://localhost:1234`.
-3. Kiểm tra tên định danh model trong tab Developer khớp với `model: "qwen3-8b"` trong `config/config.yaml` (nếu tên định danh khác, sửa tại `config/config.yaml` hoặc `.env`).
+Chuyển sang tab Developer → bật Local Server tại địa chỉ mặc định http://localhost:1234.
 
-### Bước 2: Cài đặt thư viện Python
-```powershell
+Đảm bảo tên định danh model trong tab Developer khớp với model: "qwen3-8b" trong config/config.yaml (hoặc khai báo trong tệp .env).
+
+Bước 2: Cài đặt thư viện Python
+```text
+cd xanh-market-dacn
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 ```
-
-### Bước 3: Chạy ứng dụng
-```powershell
+Bước 3: Khởi chạy ứng dụng
+```text
 python main.py
 ```
-Mở trình duyệt tại **http://127.0.0.1:8000**:
-1. Đăng ký tài khoản cục bộ và đăng nhập.
-2. Bấm **Nạp ca mẫu Benchmark** hoặc **+ Tạo bài viết mới**.
-3. Cột trái: tải tệp bằng chứng (`.docx`, `.pdf`, `.xlsx`, `.json`, `.csv`, `.txt`) hoặc dán văn bản/JSON.
-4. Cột giữa: dán nội dung bài viết AI.
-5. Cột phải: bấm **Đánh giá**.
-6. Sau khi đánh giá xong, đồng hồ đo thời gian rà soát (`active_review_seconds`) tự động chạy (tự tạm dừng khi chuyển tab). Di chuột vào nút số mờ cuối mỗi luận điểm để chọn **Xem chi tiết** hoặc **Xem gợi ý chỉnh sửa** (có **Chấp nhận chỉnh sửa** / **Sửa & Áp dụng** / **Bỏ qua**).
-7. Bấm **Lưu bản hiệu đính** để tính `Edit Ratio (%)`, sau đó có thể **Đánh giá lại** hoặc **Xuất JSON / CSV**.
+Truy cập trình duyệt tại http://127.0.0.1:8000.
+3. Quy trình sử dụng trên giao diện 3 cột
+Đăng nhập & Quản lý bài viết: Đăng ký tài khoản cục bộ, chọn Dùng bài viết mẫu hoặc bấm + Tạo bài viết mới và chọn đúng nhóm nông sản (Rau củ tươi, Trái cây đặc sản, Nông sản chế biến).
 
-## 3. Chạy kiểm thử đơn vị
-```powershell
+Nạp tài liệu nguồn (Cột trái): Tải lên một hoặc nhiều tệp bằng chứng (.docx, .pdf văn bản, .xlsx, .json, .csv, .txt) hoặc dán trực tiếp văn bản/JSON. Bấm vào tên tệp để xem trước từng đoạn dữ liệu đã bóc tách.
+
+Soạn thảo bài viết (Cột giữa): Dán hoặc nhập nội dung bài viết giới thiệu nông sản cần kiểm định.
+
+Kiểm định & Hiệu đính tuần tự 3 bước (Cột phải):
+
+Bước 1 — Đối chiếu nguồn: Tách luận điểm nguyên tử, đối chiếu với bằng chứng và xác thực trích dẫn. Di chuột vào nút số mờ cuối mỗi luận điểm để chọn Xem chi tiết hoặc Xem gợi ý chỉnh sửa (Chấp nhận chỉnh sửa, Sửa & Áp dụng, Xóa câu, hoặc Bỏ qua).
+
+Bước 2 — Thông tin cốt lõi: Kiểm tra các thuộc tính bắt buộc theo nhóm sản phẩm trên văn bản vừa hiệu đính và gợi ý bổ sung thông tin có sẵn từ hồ sơ nguồn.
+
+Bước 3 — Văn phong & Thông số: Rà soát cụm từ phóng đại/quảng cáo quá đà và gợi ý diễn giải dễ hiểu cho các thông số kỹ thuật (Brix, pH, EC, độ ẩm...).
+
+Lưu phiên bản & Xuất báo cáo:
+
+Đồng hồ đo thời gian rà soát (active_review_seconds) tự động chạy khi có kết quả và tạm dừng khi rời cửa sổ làm việc.
+
+Bấm Lưu bản hiệu đính để tạo phiên bản mới (v2, v3... — bảo toàn bản gốc v1) và tính chỉ số Edit Ratio (%).
+
+Bấm Đánh giá lại để kiểm chứng phiên bản mới, hoặc xuất kết quả qua Xuất JSON, Xuất Excel (chi tiết từng luận điểm kèm 2 sheet giải thích cột Tiếng Việt & Tiếng Anh), và Excel tóm tắt.
+
+4. Chạy kiểm thử đơn vị
+```text
 pytest -q
 ```
