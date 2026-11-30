@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xanh Story Quality — Trợ lý Kiểm định & Hiệu đính Nội dung Nông sản</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Toast notification -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ===================== PAGE 1: LOGIN / REGISTER ===================== -->
+  <section id="view-auth" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">XS</div>
+        <div>
+          <h1>Xanh Story Quality</h1>
+          <p class="muted">Trợ lý kiểm định và hiệu đính nội dung truyền thông nông sản</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Đăng nhập</button>
+        <button id="tab-register" class="auth-tab" type="button">Đăng ký</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div id="field-display-name" class="form-group hidden">
+          <label for="auth-display-name">Tên hiển thị</label>
+          <input id="auth-display-name" type="text" placeholder="Nhập tên của bạn" />
+        </div>
+        <div class="form-group">
+          <label for="auth-username">Tên đăng nhập</label>
+          <input id="auth-username" type="text" required placeholder="Nhập tên đăng nhập" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Mật khẩu</label>
+          <input id="auth-password" type="password" required placeholder="Nhập mật khẩu" autocomplete="current-password" />
+        </div>
+        <div id="auth-error" class="inline-error hidden"></div>
+        <button id="auth-submit-btn" class="btn btn-primary btn-full" type="submit">Đăng nhập</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== PAGE 2: DASHBOARD (ARTICLE LIST) ===================== -->
+  <section id="view-dashboard" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark sm">XS</div>
+        <span class="topbar-title">Xanh Story Quality</span>
+      </div>
+      <div class="topbar-center">
+        <input id="dashboard-search" class="search-input" type="search" placeholder="Tìm kiếm bài viết đã tạo..." />
+      </div>
+      <div class="topbar-right">
+        <button id="btn-theme-dash" class="btn btn-ghost btn-icon" type="button" title="Chuyển giao diện Sáng/Tối">Sáng / Tối</button>
+        <span id="dash-user-pill" class="user-pill"></span>
+        <button id="btn-logout-dash" class="btn btn-ghost" type="button">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <div class="dashboard-header">
+        <div>
+          <h2>Bài viết gần đây</h2>
+          <p class="muted">Quản lý các bài viết, đối chiếu tài liệu nguồn và hiệu đính nội dung trước khi đăng.</p>
+        </div>
+        <div class="dashboard-actions">
+          <button id="btn-load-sample-dash" class="btn btn-secondary" type="button">Dùng bài viết mẫu</button>
+          <button id="btn-create-article" class="btn btn-primary" type="button">+ Tạo bài viết mới</button>
+        </div>
+      </div>
+
+      <div id="article-grid" class="article-grid"></div>
+      <div id="article-empty" class="empty-state hidden">
+        <h3>Chưa có bài viết nào</h3>
+        <p class="muted">Hãy tạo bài viết mới hoặc mở bài viết mẫu để bắt đầu kiểm định nội dung.</p>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================== PAGE 3: 3-COLUMN WORKSPACE ===================== -->
+  <section id="view-workspace" class="workspace-shell hidden">
+    <header class="topbar workspace-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-dashboard" class="btn btn-ghost" type="button" title="Quay lại danh sách">← Danh sách</button>
+        <input id="ws-title-input" class="title-editable" type="text" placeholder="Tiêu đề bài viết..." />
+        <select id="ws-product-type" class="select-pill" title="Nhóm sản phẩm nông nghiệp"></select>
+        <span id="ws-version-pill" class="meta-pill">v1</span>
+      </div>
+      <div class="topbar-right">
+        <div id="ws-export-wrap" class="export-group hidden">
+          <button id="btn-export-json" class="btn btn-ghost btn-sm" type="button">Xuất JSON</button>
+          <button id="btn-export-xlsx" class="btn btn-ghost btn-sm" type="button" title="Xuất báo cáo chi tiết (.xlsx) kèm giải thích cột Tiếng Việt & Tiếng Anh">Xuất Excel</button>
+          <button id="btn-export-xlsx-summary" class="btn btn-ghost btn-sm" type="button" title="Xuất bảng tóm tắt (.xlsx) kèm giải thích cột Tiếng Việt & Tiếng Anh">Excel tóm tắt</button>
+        </div>
+        <button id="btn-theme-ws" class="btn btn-ghost btn-sm" type="button">Sáng / Tối</button>
+      </div>
+    </header>
+
+    <div class="workspace-columns">
+      <!-- LEFT COLUMN: SOURCES -->
+      <aside class="panel panel-sources">
+        <div class="panel-header">
+          <h3>Nguồn bằng chứng</h3>
+          <span id="source-count-badge" class="count-badge">0</span>
+        </div>
+
+        <div class="source-actions">
+          <label class="btn btn-secondary btn-full upload-label" for="file-upload-input">
+            + Tải tệp nguồn (.docx, .pdf, .xlsx, .json, .csv, .txt)
+          </label>
+          <input id="file-upload-input" type="file" accept=".docx,.pdf,.xlsx,.json,.csv,.txt" multiple class="hidden" />
+          <button id="btn-open-paste-source" class="btn btn-ghost btn-full btn-sm" type="button">+ Dán văn bản / JSON nguồn</button>
+        </div>
+
+        <div id="source-list" class="source-list"></div>
+        <div id="source-empty" class="panel-empty">
+          <p class="muted">Chưa có tài liệu nguồn nào.</p>
+          <p class="muted small">Tải lên nhật ký canh tác, chứng nhận chất lượng hoặc dữ liệu cảm biến để đối chiếu bài viết.</p>
+        </div>
+      </aside>
+
+      <div id="resizer-left" class="col-resizer" title="Kéo để thay đổi độ rộng cột Nguồn"></div>
+
+      <!-- CENTER COLUMN: ARTICLE CONTENT & INLINE ANNOTATIONS -->
+      <main class="panel panel-editor">
+        <div class="panel-header">
+          <div class="mode-tabs">
+            <button id="mode-btn-edit" class="mode-tab active" type="button">Soạn thảo / Hiệu đính</button>
+            <button id="mode-btn-review" class="mode-tab" type="button" disabled>Xem đánh giá (Luận điểm)</button>
+          </div>
+          <div class="editor-status-right">
+            <span id="ws-session-state" class="state-pill">Bản nháp</span>
+          </div>
+        </div>
+
+        <div id="unsaved-banner" class="info-banner hidden">
+          Văn bản đang có thay đổi chưa lưu. Bấm <strong>Lưu bản hiệu đính</strong> để cập nhật phiên bản mới và ghi nhận mức độ chỉnh sửa.
+        </div>
+
+        <!-- Edit textarea view -->
+        <div id="editor-write-pane" class="editor-body">
+          <textarea
+            id="article-textarea"
+            class="article-textarea"
+            placeholder="Dán nội dung bài viết giới thiệu nông sản vào đây..."
+          ></textarea>
+        </div>
+
+        <!-- Annotated review view -->
+        <div id="editor-review-pane" class="editor-body hidden">
+          <div class="legend-bar">
+            <span class="legend-item"><i class="dot dot-supported"></i>Có bằng chứng</span>
+            <span class="legend-item"><i class="dot dot-contradictory"></i>Mâu thuẫn</span>
+            <span class="legend-item"><i class="dot dot-insufficient"></i>Thiếu bằng chứng</span>
+            <span class="legend-item"><i class="dot dot-review"></i>Cần rà soát</span>
+            <span class="legend-tip">Di chuột vào nút số mờ cuối mỗi luận điểm để xem chi tiết hoặc gợi ý.</span>
+          </div>
+          <div id="annotated-article" class="annotated-article"></div>
+        </div>
+
+        <!-- Bottom edit/re-evaluate bar -->
+        <div class="editor-footer">
+          <div id="edit-metrics-strip" class="metrics-strip muted small">
+            Bản gốc v1 (chưa có dữ liệu hiệu đính).
+          </div>
+          <div class="footer-buttons">
+            <button id="btn-save-edit" class="btn btn-secondary hidden" type="button">Lưu bản hiệu đính</button>
+            <button id="btn-reevaluate" class="btn btn-primary hidden" type="button">Đánh giá lại</button>
+          </div>
+        </div>
+      </main>
+
+      <div id="resizer-right" class="col-resizer" title="Kéo để thay đổi độ rộng cột Đánh giá & Gợi ý"></div>
+
+      <!-- RIGHT COLUMN: EVALUATION, DETAILS & SUGGESTIONS -->
+      <aside class="panel panel-studio">
+        <div class="panel-header">
+          <h3>Đánh giá & Gợi ý</h3>
+          <div id="timer-badge" class="timer-badge hidden" title="Thời gian rà soát & hiệu đính thực tế (tự tạm dừng khi rời tab)">
+            <span class="timer-dot"></span>
+            <span id="timer-text">00:00</span>
+          </div>
+        </div>
+
+        <!-- State A: Before first evaluation -->
+        <div id="right-pre-eval" class="studio-body">
+          <div class="eval-cta-box">
+            <h4>Sẵn sàng kiểm định chất lượng</h4>
+            <p class="muted">
+              Hệ thống sẽ phân tích từng luận điểm trong bài viết, đối chiếu với tài liệu nguồn, kiểm tra tính đầy đủ thông tin và rà soát văn phong truyền thông.
+            </p>
+            <button id="btn-evaluate-main" class="btn btn-primary btn-lg btn-full" type="button">Đánh giá</button>
+          </div>
+          <div class="principles-box">
+            <h5>Nguyên tắc kiểm định</h5>
+            <ul>
+              <li><strong>Bám sát tài liệu nguồn:</strong> Nội dung không xuất hiện trong tài liệu nguồn sẽ được đánh dấu là thiếu bằng chứng, không tự phán sai thực tế.</li>
+              <li><strong>Dẫn chứng chính xác:</strong> Mọi trích dẫn hiển thị đều được đối chiếu khớp với tài liệu gốc bạn đã tải lên.</li>
+              <li><strong>Biên tập viên quyết định:</strong> Hệ thống chỉ đề xuất phương án chỉnh sửa; bạn toàn quyền chấp nhận, tùy chỉnh hoặc bỏ qua.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- State B: Loading -->
+        <div id="right-loading" class="studio-body hidden">
+          <div class="loading-box">
+            <div class="spinner"></div>
+            <h4 id="loading-title">Đang đánh giá nội dung...</h4>
+            <p id="loading-desc" class="muted">Đang xử lý dữ liệu bài viết và tài liệu nguồn.</p>
+          </div>
+        </div>
+
+        <!-- State C: Evaluation Results -->
+        <div id="right-results" class="studio-body hidden">
+          <div id="step-progress-bar" class="stepper-bar">
+            <button class="stepper-item active" data-step="1" type="button">1. Đối chiếu nguồn</button>
+            <button class="stepper-item" data-step="2" type="button" disabled>2. Thông tin cốt lõi</button>
+            <button class="stepper-item" data-step="3" type="button" disabled>3. Văn phong & Thông số</button>
+          </div>
+
+          <div id="needs-review-banner" class="alert-banner hidden"></div>
+          <div id="eval-failed-banner" class="alert-banner danger hidden"></div>
+
+          <div id="studio-tabs-bar" class="studio-tabs">
+            <button id="studio-tab-overview" class="studio-tab active" type="button">Danh sách</button>
+            <button id="studio-tab-inspect" class="studio-tab" type="button">Chi tiết & Gợi ý</button>
+          </div>
+
+          <div id="studio-overview-pane" class="studio-pane"></div>
+          <div id="studio-inspect-pane" class="studio-pane hidden">
+            <div class="panel-empty">
+              <p class="muted">Di chuột vào nút số mờ cuối luận điểm ở cột giữa và chọn <strong>Xem chi tiết</strong> hoặc <strong>Xem gợi ý chỉnh sửa</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== MODALS ===================== -->
+  <!-- Paste Source Modal -->
+  <div id="modal-paste-source" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Nhập văn bản hoặc JSON nguồn</h4>
+        <button class="btn-close" data-close-modal="modal-paste-source" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="paste-source-name">Tên tài liệu nguồn</label>
+          <input id="paste-source-name" type="text" value="nhat_ky_canh_tac.txt" />
+        </div>
+        <div class="form-group">
+          <label for="paste-source-content">Nội dung (mỗi dòng là 1 bản ghi, hoặc dán mảng JSON có trường text)</label>
+          <textarea id="paste-source-content" rows="8" placeholder="Ngày 20/10/2026: Thu hoạch lô XHL-09..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-paste-source" type="button">Hủy</button>
+        <button id="btn-confirm-paste-source" class="btn btn-primary" type="button">Thêm nguồn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Source Preview Modal -->
+  <div id="modal-source-preview" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h4 id="preview-source-title">Chi tiết tài liệu nguồn</h4>
+        <button class="btn-close" data-close-modal="modal-source-preview" type="button">×</button>
+      </div>
+      <div id="preview-source-body" class="modal-body preview-records"></div>
+    </div>
+  </div>
+
+  <!-- Empty Evidence Confirmation Modal -->
+  <div id="modal-empty-evidence" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Chưa có tài liệu bằng chứng</h4>
+        <button class="btn-close" data-close-modal="modal-empty-evidence" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Bạn chưa tải lên tài liệu bằng chứng nào. Nếu tiếp tục đánh giá, các luận điểm trong bài sẽ được đánh dấu là <strong>chưa đủ bằng chứng</strong> thay vì kết luận sai.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-empty-evidence" type="button">Quay lại nạp nguồn</button>
+        <button id="btn-confirm-empty-eval" class="btn btn-primary" type="button">Vẫn tiếp tục đánh giá</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

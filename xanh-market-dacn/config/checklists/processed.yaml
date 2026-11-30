@@ -1,0 +1,21 @@
+product_type: "processed"
+display_name: "Nông sản chế biến"
+fields:
+  - field_id: "ingredients"
+    label: "Thành phần nguyên liệu chính"
+    required: true
+  - field_id: "processing_method"
+    label: "Quy trình chế biến / ngày sản xuất"
+    required: true
+  - field_id: "expiry_storage"
+    label: "Hạn sử dụng và hướng dẫn bảo quản"
+    required: true
+  - field_id: "origin_facility"
+    label: "Cơ sở sản xuất / nguồn nguyên liệu"
+    required: true
+  - field_id: "certification"
+    label: "Chứng nhận ATTP / OCOP / kiểm nghiệm"
+    required: false
+  - field_id: "price_or_pack"
+    label: "Trọng lượng / giá bán"
+    required: false
