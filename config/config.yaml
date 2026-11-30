@@ -1,0 +1,32 @@
+llm:
+  base_url: "http://localhost:1234/v1"
+  api_key: "lm-studio"
+  model: "qwen3-8b"
+  quant: "Q4_K_M"
+  temperature: 0.0
+  timeout_s: 120
+  max_retries: 3
+  batch_judge: true
+  # Với Qwen3 trên LM Studio: tắt thinking ở các bước nhẹ để giảm độ trễ
+  disable_thinking_for_extract: true
+  disable_thinking_for_judge: false
+  disable_thinking_for_aux: true
+
+pipeline:
+  rubric_version: "v1.0"
+  anchor_match_threshold: 85.0
+  prompt_versions:
+    claim_extract: "claim_extract.v1.md"
+    judge: "judge.v1.md"
+    completeness: "completeness.v1.md"
+    tone: "tone.v1.md"
+    rewrite: "rewrite.v1.md"
+  # Trọng số thử nghiệm (Mục 5.2.2 báo cáo, không dùng tự động duyệt xuất bản)
+  experimental_weights:
+    d1_consistency: 0.40
+    d2_completeness: 0.20
+    d3_tone: 0.20
+    d4_traceability: 0.20
+
+storage:
+  db_path: "data/aqp.db"

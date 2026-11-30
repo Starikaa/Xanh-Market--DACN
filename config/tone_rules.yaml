@@ -1,0 +1,20 @@
+# Quy tắc kiểm soát ngôn ngữ phóng đại / cảnh báo rà soát (Chiều D3 - FR5)
+# Lưu ý (Nguyên tắc 4 & Mục 5.2.1): Mọi cảnh báo chỉ mang tính hỗ trợ biên tập viên rà soát,
+# KHÔNG phải kết luận pháp lý tự động.
+rules:
+  - rule_id: "TONE-001"
+    pattern: "\\b(thần dược|chữa dứt điểm|chữa khỏi hoàn toàn|trị bách bệnh|đặc trị ung thư|điều trị bệnh)\\b"
+    severity: "high"
+    reason: "Tuyên bố công dụng chữa bệnh/thần dược cho nông sản thực phẩm; cần rà soát quy định Luật Quảng cáo số 16/2012/QH13 và Luật An toàn thực phẩm."
+  - rule_id: "TONE-002"
+    pattern: "\\b(100%\\s*(sạch|hữu cơ|tự nhiên|không hóa chất|an toàn tuyệt đối)|sạch\\s*100%|an toàn tuyệt đối|tuyệt đối an toàn)\\b"
+    severity: "high"
+    reason: "Khẳng định tuyệt đối hóa (100%, tuyệt đối) dễ gây hiểu nhầm và thiếu căn cứ định lượng cụ thể."
+  - rule_id: "TONE-003"
+    pattern: "\\b(ngon nhất Việt Nam|số 1 thị trường|tốt nhất thế giới|độc nhất vô nhị|hoàn hảo tuyệt đối)\\b"
+    severity: "medium"
+    reason: "Từ ngữ so sánh nhất/tuyệt đối cần có tài liệu hợp pháp chứng minh theo quy định quảng cáo."
+  - rule_id: "TONE-004"
+    pattern: "\\b(siêu phẩm|đẳng cấp thượng lưu|tuyệt tác thiên nhiên|bùng nổ vị giác|cực phẩm hiếm có)\\b"
+    severity: "low"
+    reason: "Văn phong quảng cáo bóng bẩy, kém mộc mạc; cân nhắc diễn đạt chân thật, sát thông tin nông trại hơn."

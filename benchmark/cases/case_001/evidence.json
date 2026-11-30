@@ -1,0 +1,38 @@
+[
+  {
+    "source_id": "SRC-DIARY-01",
+    "record_id": "REC-001",
+    "text": "Ngày 20/10/2026: Thu hoạch lô XHL-09 giống xoài Cát Hòa Lộc tại nông trại An Nhiên, xã Mỹ Xương, Cao Lãnh, Đồng Tháp. Sản lượng thu được 420 kg.",
+    "meta": {
+      "type": "diary",
+      "date": "2026-10-20"
+    }
+  },
+  {
+    "source_id": "SRC-DIARY-01",
+    "record_id": "REC-002",
+    "text": "Kiểm tra mẫu ngẫu nhiên lô XHL-09 ngày 20/10/2026: độ ngọt đo bằng khúc xạ kế đạt 15.5 độ Brix, vỏ vàng đều.",
+    "meta": {
+      "type": "lab_check",
+      "date": "2026-10-20"
+    }
+  },
+  {
+    "source_id": "SRC-IOT-01",
+    "record_id": "REC-003",
+    "text": "Cảm biến đất lô XHL-09 giai đoạn nuôi trái (01/10–18/10/2026): pH đất trung bình 6.2, độ dẫn điện EC 1.2 mS/cm, độ ẩm đất 68%.",
+    "meta": {
+      "type": "iot_sensor",
+      "date": "2026-10-18"
+    }
+  },
+  {
+    "source_id": "SRC-CERT-01",
+    "record_id": "REC-004",
+    "text": "Giấy chứng nhận VietGAP số VG-DT-2026-088 cấp cho nông trại An Nhiên, hiệu lực đến 30/12/2027. Hướng dẫn bảo quản: để nơi thoáng mát 2–3 ngày cho chín tự nhiên, sau khi chín bảo quản ngăn mát tủ lạnh 5–8 độ C trong 4 ngày.",
+    "meta": {
+      "type": "certificate",
+      "date": "2026-01-15"
+    }
+  }
+]
