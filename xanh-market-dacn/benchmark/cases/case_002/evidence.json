@@ -1,0 +1,22 @@
+[
+  {
+    "source_id": "SRC-CSV-02",
+    "record_id": "ROW-001",
+    "text": "Ngày 05/12/2026: Thu hoạch lô CBX-14 giống cải bó xôi tại nông trại Xuân Trường, Đà Lạt, Lâm Đồng. Sản lượng thu được 310 kg."
+  },
+  {
+    "source_id": "SRC-CSV-02",
+    "record_id": "ROW-002",
+    "text": "Dữ liệu cảm biến ngày 04/12/2026 lô CBX-14: độ ẩm đất 72%, pH đất 6.4."
+  },
+  {
+    "source_id": "SRC-XLS-02",
+    "record_id": "XLS-HoSo-R2",
+    "text": "Giấy chứng nhận VietGAP số VG-LD-2026-112 cấp cho nông trại Xuân Trường. Quy cách đóng gói túi lưới 500g, giá bán 35.000 đồng/túi."
+  },
+  {
+    "source_id": "SRC-XLS-02",
+    "record_id": "XLS-HoSo-R3",
+    "text": "Hướng dẫn bảo quản cải bó xôi lô CBX-14: bảo quản ngăn mát tủ lạnh 2–5 độ C, sử dụng tốt nhất trong 3 ngày kể từ ngày thu hoạch."
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "name": "xanh-market-aqp-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript build configuration for Xanh Story Quality PoC frontend",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
