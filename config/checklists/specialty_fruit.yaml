@@ -1,0 +1,24 @@
+product_type: "specialty_fruit"
+display_name: "Trái cây đặc sản"
+fields:
+  - field_id: "variety"
+    label: "Giống trái cây"
+    required: true
+  - field_id: "origin_farm"
+    label: "Vùng trồng / nông trại / lô hàng"
+    required: true
+  - field_id: "harvest_date"
+    label: "Ngày thu hoạch"
+    required: true
+  - field_id: "sweetness_brix"
+    label: "Độ ngọt (Brix) hoặc đặc trưng hương vị"
+    required: true
+  - field_id: "storage_guide"
+    label: "Hướng dẫn bảo quản và sử dụng"
+    required: true
+  - field_id: "certification"
+    label: "Chứng nhận chất lượng (VietGAP, OCOP...)"
+    required: false
+  - field_id: "price_or_pack"
+    label: "Giá bán / quy cách"
+    required: false

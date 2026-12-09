@@ -1,0 +1,21 @@
+product_type: "fresh_produce"
+display_name: "Rau củ tươi"
+fields:
+  - field_id: "origin_farm"
+    label: "Nguồn gốc / nông trại / vùng trồng"
+    required: true
+  - field_id: "harvest_date"
+    label: "Ngày thu hoạch"
+    required: true
+  - field_id: "cultivation_method"
+    label: "Quy trình canh tác / chứng nhận (nếu có)"
+    required: true
+  - field_id: "storage_guide"
+    label: "Hướng dẫn bảo quản"
+    required: true
+  - field_id: "safety_or_residue"
+    label: "Thông tin kiểm nghiệm / thời gian cách ly / an toàn"
+    required: false
+  - field_id: "price_or_pack"
+    label: "Quy cách đóng gói hoặc giá bán"
+    required: false
