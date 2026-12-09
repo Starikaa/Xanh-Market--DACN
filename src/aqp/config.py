@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from dotenv import load_dotenv
@@ -11,6 +11,42 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = PROJECT_ROOT / "config"
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+
+LLMProviderName = Literal["lmstudio", "ollama"]
+
+
+@dataclass(frozen=True)
+class LLMProvider:
+    display_name: str
+    base_url: str
+    api_key: str
+
+
+LLM_PROVIDERS: dict[LLMProviderName, LLMProvider] = {
+    "lmstudio": LLMProvider(
+        display_name="LM Studio",
+        base_url="http://localhost:1234/v1",
+        api_key="lm-studio",
+    ),
+    "ollama": LLMProvider(
+        display_name="Ollama",
+        base_url="http://localhost:11434/v1",
+        api_key="ollama",
+    ),
+}
+
+
+def normalize_llm_provider(name: str) -> LLMProviderName:
+    if name == "lmstudio":
+        return "lmstudio"
+    if name == "ollama":
+        return "ollama"
+    supported = ", ".join(LLM_PROVIDERS)
+    raise ValueError(f"LLM_PROVIDER không hợp lệ: '{name}'. Chọn một trong: {supported}.")
+
+
+def get_llm_provider(name: str) -> LLMProvider:
+    return LLM_PROVIDERS[normalize_llm_provider(name)]
 
 
 @dataclass(frozen=True)
@@ -26,6 +62,7 @@ class LLMConfig:
     disable_thinking_for_extract: bool
     disable_thinking_for_judge: bool
     disable_thinking_for_aux: bool
+    provider: LLMProviderName = "lmstudio"
 
 
 @dataclass(frozen=True)
@@ -55,9 +92,13 @@ def load_app_config(config_path: Path | None = None) -> AppConfig:
     pipe_raw = raw["pipeline"]
     storage_raw = raw["storage"]
 
+    provider_name = normalize_llm_provider(
+        os.getenv("LLM_PROVIDER", llm_raw.get("provider", "lmstudio")).strip().lower()
+    )
+    provider = get_llm_provider(provider_name)
     llm_cfg = LLMConfig(
-        base_url=os.getenv("LLM_BASE_URL", llm_raw["base_url"]),
-        api_key=os.getenv("LLM_API_KEY", llm_raw["api_key"]),
+        base_url=os.getenv("LLM_BASE_URL", llm_raw.get("base_url", provider.base_url)),
+        api_key=os.getenv("LLM_API_KEY", llm_raw.get("api_key", provider.api_key)),
         model=os.getenv("LLM_MODEL", llm_raw["model"]),
         quant=os.getenv("LLM_QUANT", llm_raw["quant"]),
         temperature=float(llm_raw["temperature"]),
@@ -67,6 +108,7 @@ def load_app_config(config_path: Path | None = None) -> AppConfig:
         disable_thinking_for_extract=bool(llm_raw["disable_thinking_for_extract"]),
         disable_thinking_for_judge=bool(llm_raw["disable_thinking_for_judge"]),
         disable_thinking_for_aux=bool(llm_raw["disable_thinking_for_aux"]),
+        provider=provider_name,
     )
     pipe_cfg = PipelineConfig(
         rubric_version=str(pipe_raw["rubric_version"]),

@@ -26,8 +26,14 @@ class LLMSchemaError(ValueError):
     """Lỗi đầu ra LLM không khớp JSON Schema yêu cầu (dẫn tới EVALUATION_FAILED)."""
 
 
+def list_available_models(*, base_url: str, api_key: str, timeout_s: int = 10) -> list[str]:
+    """Liệt kê model từ endpoint OpenAI-compatible của Ollama hoặc LM Studio."""
+    client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout_s)
+    return sorted({item.id for item in client.models.list().data if item.id})
+
+
 def to_strict_json_schema(model_cls: type[BaseModel]) -> dict[str, Any]:
-    """Chuyển Pydantic JSON schema sang dạng phẳng (inline $defs) để LM Studio/llama.cpp sinh grammar ổn định."""
+    """Chuyển Pydantic JSON schema sang dạng phẳng để các local model xử lý ổn định."""
     raw = model_cls.model_json_schema()
     defs = raw.pop("$defs", {})
 
@@ -53,7 +59,7 @@ def to_strict_json_schema(model_cls: type[BaseModel]) -> dict[str, Any]:
 
 
 class LLMClient:
-    """Wrapper duy nhất gọi LM Studio (OpenAI-compatible API) với structured output và đo latency/token."""
+    """Wrapper gọi API OpenAI-compatible với structured output và đo latency/token."""
 
     def __init__(self, config: LLMConfig) -> None:
         self.config = config
@@ -72,7 +78,12 @@ class LLMClient:
         schema_name: str,
         disable_thinking: bool = False,
     ) -> tuple[T, TokenUsage, float]:
-        final_system = f"/no_think\n{system_prompt}" if disable_thinking else system_prompt
+        is_qwen3 = "qwen3" in self.config.model.casefold()
+        final_system = (
+            f"/no_think\n{system_prompt}"
+            if disable_thinking and is_qwen3
+            else system_prompt
+        )
         json_schema = to_strict_json_schema(response_model)
 
         last_exc: Exception | None = None
