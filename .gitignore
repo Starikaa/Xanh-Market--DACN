@@ -1,4 +1,6 @@
 .venv/
+venv/
+env/
 .idea/
 __pycache__/
 *.py[cod]
@@ -6,6 +8,15 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.*
+!.env.example
 data/
 *.db
 *.sqlite
+*.sqlite3
+build/
+dist/
+.coverage*
+htmlcov/
+.DS_Store
+Thumbs.db

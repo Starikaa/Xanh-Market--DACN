@@ -14,7 +14,7 @@ xanh-market-dacn-v4/
     ├── main.py                       # Điểm khởi chạy ứng dụng web (http://127.0.0.1:8000)
     ├── pyproject.toml                # Khai báo gói Python và cấu hình pytest
     ├── requirements.txt              # Danh sách thư viện phụ thuộc
-    ├── .env.example                  # Mẫu biến môi trường kết nối LM Studio
+    ├── .env.example                  # Mẫu biến môi trường chọn provider/model LLM
     ├── README.md                     # Bản sao hướng dẫn trong thư mục mã nguồn
     ├── app/
     │   ├── __init__.py
@@ -24,7 +24,7 @@ xanh-market-dacn-v4/
     │       ├── styles.css            # Hệ thống giao diện Sáng / Tối & thanh kéo giãn cột
     │       └── app.js                # Logic tương tác, đồng hồ đo thời gian rà soát & luồng 3 bước
     ├── config/
-    │   ├── config.yaml               # Cấu hình LM Studio (qwen3-8b), ngưỡng anchor, retry, trọng số
+    │   ├── config.yaml               # Cấu hình provider/model LLM, ngưỡng anchor, retry, trọng số
     │   ├── tone_rules.yaml           # Bộ quy tắc cảnh báo ngôn ngữ phóng đại / quảng cáo (D3)
     │   └── checklists/               # Checklist D2 cấu hình theo từng nhóm nông sản (NFR5)
     │       ├── fresh_produce.yaml    # Rau củ tươi
@@ -34,7 +34,7 @@ xanh-market-dacn-v4/
     │   ├── __init__.py
     │   ├── schemas.py                # Hợp đồng dữ liệu Pydantic v2 (Enum & Model)
     │   ├── config.py                 # Nạp cấu hình YAML, .env, checklist và prompt
-    │   ├── llm.py                    # Wrapper OpenAI SDK -> LM Studio (json_schema, retry 3 lần)
+    │   ├── llm.py                    # Wrapper OpenAI SDK cho Ollama/LM Studio (json_schema, retry 3 lần)
     │   ├── normalize.py              # Chuẩn hóa đầu vào, SHA-256, trải phẳng JSON & đọc .docx/.pdf/.xlsx/.csv/.txt
     │   ├── claims.py                 # Tách luận điểm nguyên tử (atomic claims) & định vị span chính xác
     │   ├── retrieve.py               # Đóng gói và lập chỉ mục ngữ cảnh bằng chứng
@@ -65,10 +65,10 @@ xanh-market-dacn-v4/
 
 ## 2. Thiết lập môi trường (Windows / Python 3.11+)
 
-### Bước 1: Bật LM Studio với mô hình cục bộ
-1. Mở **LM Studio** → tải và nạp mô hình `qwen3-8b` (GGUF `Q4_K_M`, hoặc mô hình tương đương).
-2. Chuyển sang tab **Developer** → bật **Local Server** tại địa chỉ mặc định `http://localhost:1234`.
-3. Đảm bảo tên định danh model trong tab Developer khớp với `model: "qwen3-8b"` trong `xanh-market-dacn/config/config.yaml` (hoặc khai báo trong tệp `.env`).
+### Bước 1: Khởi chạy một LLM server cục bộ
+- **LM Studio:** nạp model, rồi bật Local Server tại `http://localhost:1234`.
+- **Ollama:** tải model bằng `ollama pull <model>` và đảm bảo Ollama đang chạy tại `http://localhost:11434`.
+- Khi chạy ứng dụng, chọn provider và model từ danh sách server trong terminal. Nếu server không trả danh sách, có thể nhập model ID thủ công.
 
 ### Bước 2: Cài đặt thư viện Python
 ```powershell
@@ -83,7 +83,14 @@ copy .env.example .env
 ```powershell
 python main.py
 ```
+Có thể bỏ qua lựa chọn tương tác bằng các tham số:
+```powershell
+python main.py --provider ollama --model llama3.1
+python main.py --provider lmstudio --model qwen3-8b
+```
 Truy cập trình duyệt tại **http://127.0.0.1:8000**.
+
+Ứng dụng dùng OpenAI-compatible API của hai server, nên các endpoint và hợp đồng API của ứng dụng không thay đổi. Có thể đặt `LLM_PROVIDER` và `LLM_MODEL` trong `.env`; `LLM_BASE_URL` và `LLM_API_KEY` chỉ cần khai báo khi muốn ghi đè mặc định của provider.
 
 ---
 

@@ -1,6 +1,5 @@
 llm:
-  base_url: "http://localhost:1234/v1"
-  api_key: "lm-studio"
+  provider: "lmstudio"
   model: "qwen3-8b"
   quant: "Q4_K_M"
   temperature: 0.0
