@@ -72,7 +72,7 @@ xanh-market-dacn-v4/
 
 ### Bước 2: Cài đặt thư viện Python
 ```powershell
-cd xanh-market-dacn
+cd Xanh-Market--DACN
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
